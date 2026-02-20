@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2026 AI 붐 vs 닷컴버블 심층 분석 보고서</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Chosen Palette: Warm Neutral & Calm Professional -->
+    <!-- Background: Stone/Warm Gray for comfort. Accents: Deep Blue (Trust), Terracotta (Warning/Highlight), Sage (Safe/Growth) -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: "#f5f5f4", // stone-100
+              card: "#ffffff",
+              primary: "#334155", // slate-700
+              accent: "#ea580c", // orange-600 (used for 'Bubble' risk)
+              safe: "#15803d", // green-700
+              neutral: "#78716c", // stone-500
+            },
+            fontFamily: {
+              sans: ['"Noto Sans KR"', "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+        background-color: #f5f5f4;
+        color: #1c1917;
+      }
+      .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        height: 300px;
+        max-height: 400px;
+      }
+      @media (min-width: 768px) {
+        .chart-container {
+          height: 350px;
+        }
+      }
+      .nav-active {
+        border-bottom: 2px solid #ea580c;
+        color: #ea580c;
+        font-weight: 700;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+    </style>
+
+    <!-- Application Structure Plan: 
+         1. Header/Nav: Quick access to analysis pillars (Macro, Micro, Tech).
+         2. Exec Summary: Immediate comparison of 2000 vs 2026 via 'At a Glance' metrics.
+         3. Dynamic Comparison Section: Users toggle between '2000 Dotcom' and '2026 AI' to see contrasting narratives in charts.
+         4. Stargate Deep Dive: Focus on the specific user query about the Stargate project, analyzing CapEx efficiency.
+         5. Simulator: Engaging 'What-if' scenario to test bubble resilience.
+         Rationale: This structure moves from high-level context to specific data evidence, ending with user participation to synthesize the learning.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Radar Chart: For multi-factor bubble risk comparison (Valuation, Hype, Profitability, etc.) -> Goal: Compare qualitative factors.
+         - Line Chart (Dual Axis): CapEx vs Revenue Growth (Dotcom Fiber vs AI Chips) -> Goal: Analyze efficiency.
+         - Stacked Bar: Revenue Composition (Ads vs Recurring Subscription) -> Goal: Show fundamental stability.
+         - Bubble Chart: Market Cap vs P/E Ratio of Top 10 companies -> Goal: Visualize concentration risk.
+         - NO SVG/Mermaid: All visuals via Chart.js or CSS/HTML layout.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  </head>
+  <body class="bg-bg min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <div class="flex-shrink-0 flex items-center gap-2">
+              <span class="text-2xl font-bold text-primary tracking-tighter"
+                >INSIGHT<span class="text-accent">2026</span></span
+              >
+            </div>
+            <div class="hidden sm:ml-8 sm:flex sm:space-x-8">
+              <button
+                onclick="navigate('summary')"
+                class="nav-btn nav-active px-1 pt-1 text-sm font-medium text-gray-900"
+                id="btn-summary"
+              >
+                요약 (Summary)
+              </button>
+              <button
+                onclick="navigate('macro')"
+                class="nav-btn px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-900"
+                id="btn-macro"
+              >
+                거시경제 (Macro)
+              </button>
+              <button
+                onclick="navigate('tech')"
+                class="nav-btn px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-900"
+                id="btn-tech"
+              >
+                기술/인프라 (Tech)
+              </button>
+              <button
+                onclick="navigate('micro')"
+                class="nav-btn px-1 pt-1 text-sm font-medium text-gray-500 hover:text-gray-900"
+                id="btn-micro"
+              >
+                기업분석 (Micro)
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center">
+            <span
+              class="bg-accent text-white text-xs px-3 py-1 rounded-full uppercase tracking-wide font-bold"
+              >Live Analysis</span
+            >
+          </div>
+        </div>
+      </div>
+      <!-- Mobile Nav -->
+      <div
+        class="sm:hidden flex justify-around bg-gray-50 border-t border-gray-200 py-2"
+      >
+        <button
+          onclick="navigate('summary')"
+          class="text-xs text-gray-600 font-medium"
+        >
+          요약
+        </button>
+        <button
+          onclick="navigate('macro')"
+          class="text-xs text-gray-600 font-medium"
+        >
+          거시
+        </button>
+        <button
+          onclick="navigate('tech')"
+          class="text-xs text-gray-600 font-medium"
+        >
+          기술
+        </button>
+        <button
+          onclick="navigate('micro')"
+          class="text-xs text-gray-600 font-medium"
+        >
+          기업
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main
+      class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12"
+    >
+      <!-- SECTION: EXECUTIVE SUMMARY -->
+      <section id="summary" class="animate-fade-in space-y-8">
+        <div class="text-center max-w-3xl mx-auto">
+          <h1 class="text-4xl font-bold text-gray-900 mb-4">
+            2026 AI 붐 vs 닷컴 버블
+          </h1>
+          <p class="text-lg text-gray-600 leading-relaxed">
+            2026년 현재, 마이크로소프트와 OpenAI의
+            <span class="font-bold text-primary">'스타게이트(Stargate)'</span>
+            프로젝트로 대표되는 1,000억 달러 규모의 인프라 투자가 진행 중입니다.
+            이 보고서는 현재의 시장 상황이 2000년의 붕괴를 답습할지, 아니면 산업
+            혁명 수준의 생산성 도약을 이룰지 다각도로 분석합니다.
+          </p>
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Metric Card 1 -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-accent"
+          >
+            <h3 class="text-sm font-medium text-gray-500 uppercase">
+              시장 평균 PER (나스닥)
+            </h3>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-bold text-gray-900">32.5x</span>
+                <span class="text-xs text-gray-500 ml-1">(2026)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-xl font-semibold text-gray-400 line-through"
+                  >105x</span
+                >
+                <span class="text-xs text-gray-400 block">(2000)</span>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-gray-600">
+              2000년 대비 낮은 밸류에이션 부담
+            </p>
+          </div>
+
+          <!-- Metric Card 2 -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500"
+          >
+            <h3 class="text-sm font-medium text-gray-500 uppercase">
+              상위 5개사 수익성 (순이익률)
+            </h3>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-bold text-gray-900">24%</span>
+                <span class="text-xs text-gray-500 ml-1">(2026)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-xl font-semibold text-gray-400 line-through"
+                  >&lt; 5%</span
+                >
+                <span class="text-xs text-gray-400 block">(2000)</span>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-gray-600">
+              실적 기반의 성장 (현금흐름 우수)
+            </p>
+          </div>
+
+          <!-- Metric Card 3 -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-yellow-500"
+          >
+            <h3 class="text-sm font-medium text-gray-500 uppercase">
+              CapEx / 매출 비중
+            </h3>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-bold text-gray-900">18%</span>
+                <span class="text-xs text-gray-500 ml-1">(2026 AI)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-xl font-semibold text-gray-400 line-through"
+                  >25%</span
+                >
+                <span class="text-xs text-gray-400 block">(2000 Telecom)</span>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-gray-600">
+              과잉 투자 위험 존재하나 통제가능 수준
+            </p>
+          </div>
+
+          <!-- Metric Card 4 -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500"
+          >
+            <h3 class="text-sm font-medium text-gray-500 uppercase">
+              금리 환경 (기준금리)
+            </h3>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-bold text-gray-900">3.5%</span>
+                <span class="text-xs text-gray-500 ml-1">(2026 안정)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-xl font-semibold text-gray-400 line-through"
+                  >6.5%</span
+                >
+                <span class="text-xs text-gray-400 block">(2000 고금리)</span>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-gray-600">
+              상대적으로 양호한 자금 조달 여건
+            </p>
+          </div>
+        </div>
+
+        <!-- Risk Radar Chart -->
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+          <div class="mb-4 border-b border-gray-100 pb-4">
+            <h3 class="text-lg font-bold text-gray-900">
+              버블 위험도 종합 진단 (Bubble Risk Radar)
+            </h3>
+            <p class="text-sm text-gray-500">
+              5가지 핵심 요소를 기준으로 2000년과 2026년을 비교합니다. 면적이
+              넓을수록 버블 붕괴 위험이 큽니다.
+            </p>
+          </div>
+          <div class="chart-container mx-auto">
+            <canvas id="radarChart"></canvas>
+          </div>
+          <div
+            class="mt-4 text-center text-sm text-gray-600 bg-gray-50 p-3 rounded-lg"
+          >
+            <span class="font-bold text-accent">진단:</span> 2026년은
+            '기대감(Hype)'은 2000년과 유사하나,
+            <span class="font-bold">실적(Profitability)</span>과
+            <span class="font-bold">기술 성숙도(Tech Maturity)</span> 측면에서
+            훨씬 안정적입니다. 이는
+            <span class="text-gray-900 font-semibold"
+              >'생산성 버블(Productivity Bubble)'</span
+            >의 초기 단계일 가능성이 높습니다.
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: MACRO ECONOMICS -->
+      <section id="macro" class="hidden animate-fade-in space-y-8">
+        <div class="bg-white p-8 rounded-xl shadow-sm">
+          <h2 class="text-2xl font-bold text-gray-900 mb-4">
+            거시경제: 자본의 질이 다르다
+          </h2>
+          <p class="text-gray-600 mb-6">
+            닷컴 버블 당시에는 묻지마식 IPO와 적자 기업에 대한 무분별한 투자가
+            주를 이뤘습니다. 반면 2026년 스타게이트 프로젝트를 위시한 투자는
+            마이크로소프트, 구글, 아마존 등
+            <span class="font-semibold text-primary"
+              >막대한 현금성 자산(Cash Pile)</span
+            >을 보유한 빅테크 기업들이 주도하고 있습니다.
+          </p>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Chart: Interest Rate & Investment Flow -->
+            <div>
+              <h3 class="text-lg font-semibold text-gray-800 mb-2">
+                투자 주체 및 자금 성격 비교
+              </h3>
+              <div class="chart-container">
+                <canvas id="macroBarChart"></canvas>
+              </div>
+              <p class="text-xs text-gray-500 mt-2 text-center">
+                * 2026년은 빅테크 내부 유보금(Internal Cash) 주도 투자가 70%
+                이상임.
+              </p>
+            </div>
+
+            <!-- Text Analysis -->
+            <div class="bg-gray-50 p-6 rounded-lg space-y-4">
+              <h4 class="font-bold text-gray-800">핵심 거시경제 차이점</h4>
+              <ul class="space-y-3">
+                <li class="flex items-start">
+                  <span class="text-green-500 mr-2">✔</span>
+                  <div>
+                    <span class="font-bold text-gray-700"
+                      >인플레이션과 금리:</span
+                    >
+                    <p class="text-sm text-gray-600">
+                      2000년은 인플레 우려로 금 풀기가 6.5%까지 치솟으며
+                      자금줄이 말랐으나, 2026년 현재 금리는 3.5% 수준에서
+                      안정화되어 기업의 조달 비용 부담이 적습니다.
+                    </p>
+                  </div>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-500 mr-2">✔</span>
+                  <div>
+                    <span class="font-bold text-gray-700"
+                      >생산성 효과의 즉각성:</span
+                    >
+                    <p class="text-sm text-gray-600">
+                      인터넷은 도입 후 생산성 향상까지 10년(J-Curve)이 걸렸으나,
+                      AI(Copilot 등)는 도입 즉시 코딩, 문서 작업 등에서 30-50%의
+                      생산성 향상을 증명하고 있습니다.
+                    </p>
+                  </div>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-accent mr-2">⚠</span>
+                  <div>
+                    <span class="font-bold text-gray-700"
+                      >시장 집중도 (Concentration Risk):</span
+                    >
+                    <p class="text-sm text-gray-600">
+                      S&P 500 내 상위 7개 기업의 비중이 35%를 상회합니다. 이는
+                      닷컴 시절보다 더 심화된 것으로, 빅테크 규제나 개별 기업의
+                      실적 쇼크가 전체 시장에 미치는 충격이 큽니다.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: TECH & STARGATE -->
+      <section id="tech" class="hidden animate-fade-in space-y-8">
+        <div
+          class="bg-white p-8 rounded-xl shadow-sm border-t-4 border-indigo-600"
+        >
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6"
+          >
+            <div>
+              <h2 class="text-2xl font-bold text-gray-900">
+                기술적 분석: 스타게이트와 인프라의 역설
+              </h2>
+              <p class="text-sm text-gray-500 mt-1">
+                Stargate Project: 2028년 가동 목표, 1,000억 달러 규모의 AI
+                슈퍼컴퓨터
+              </p>
+            </div>
+            <span
+              class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded mt-2 md:mt-0"
+              >Tech Focus</span
+            >
+          </div>
+
+          <p class="text-gray-600 mb-6">
+            기술적 관점에서 현재의 위험은 '기술의 실체 없음'이 아니라
+            <span class="font-bold">'물리적 인프라의 한계'</span>입니다. 닷컴
+            버블이 '광대역망(Bandwidth)'의 과잉 공급이었다면, 지금은
+            '전력(Power)'과 '칩(Compute)'의 공급 부족이 핵심입니다.
+          </p>
+
+          <!-- Interactive Infrastructure Comparison -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="chart-container">
+              <canvas id="infraLineChart"></canvas>
+            </div>
+
+            <div class="space-y-6">
+              <div
+                class="bg-indigo-50 p-4 rounded-lg cursor-pointer hover:bg-indigo-100 transition-colors"
+                onclick="toggleDetail('detail-power')"
+              >
+                <div class="flex justify-between items-center">
+                  <h4 class="font-bold text-indigo-900">
+                    ⚡ 에너지 장벽 (Energy Wall)
+                  </h4>
+                  <span class="text-indigo-500 text-xl">+</span>
+                </div>
+                <div
+                  id="detail-power"
+                  class="mt-2 text-sm text-indigo-800 hidden"
+                >
+                  <p>
+                    스타게이트 프로젝트는 약 5GW의 전력을 필요로 합니다. 이는
+                    원전 5기에 해당합니다. 2026년 현재, 전력망 확충 속도가
+                    데이터센터 건설 속도를 따라가지 못해 프로젝트 지연 리스크가
+                    존재합니다. 이는 버블 붕괴보다는 '성장 정체'의 요인입니다.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="bg-indigo-50 p-4 rounded-lg cursor-pointer hover:bg-indigo-100 transition-colors"
+                onclick="toggleDetail('detail-scaling')"
+              >
+                <div class="flex justify-between items-center">
+                  <h4 class="font-bold text-indigo-900">
+                    📈 스케일링 법칙의 둔화?
+                  </h4>
+                  <span class="text-indigo-500 text-xl">+</span>
+                </div>
+                <div
+                  id="detail-scaling"
+                  class="mt-2 text-sm text-indigo-800 hidden"
+                >
+                  <p>
+                    2026년 모델들은 데이터 고갈(Data Exhaustion) 문제에
+                    직면했습니다. 합성 데이터(Synthetic Data)와 추론 단계의
+                    컴퓨팅(Inference Compute)이 새로운 돌파구로 떠오르고
+                    있습니다. 기술적 진보가 멈춘다면 막대한 CapEx는 악성 부채가
+                    될 수 있습니다.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                class="bg-indigo-50 p-4 rounded-lg cursor-pointer hover:bg-indigo-100 transition-colors"
+                onclick="toggleDetail('detail-fiber')"
+              >
+                <div class="flex justify-between items-center">
+                  <h4 class="font-bold text-indigo-900">
+                    🕸 2000년 광케이블(Dark Fiber)와의 비교
+                  </h4>
+                  <span class="text-indigo-500 text-xl">+</span>
+                </div>
+                <div
+                  id="detail-fiber"
+                  class="mt-2 text-sm text-indigo-800 hidden"
+                >
+                  <p>
+                    2000년에는 전체 광케이블의 95%가 사용되지 않는 'Dark
+                    Fiber'였습니다. 반면, 2026년 H100/Blackwell GPU 가동률은
+                    100%에 육박하며 공급 부족 상태입니다. 수요가 실재한다는 점이
+                    가장 큰 차이입니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: MICRO & FUNDAMENTALS -->
+      <section id="micro" class="hidden animate-fade-in space-y-8">
+        <div class="bg-white p-8 rounded-xl shadow-sm">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6">
+            미시경제: "꿈"이 아닌 "실적"을 판다
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Stat 1 -->
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+              <div class="text-gray-500 text-sm mb-1">산업 전체 매출 규모</div>
+              <div class="text-2xl font-bold text-gray-900">$3,500억</div>
+              <div class="text-green-600 text-xs font-medium">▲ 45% YoY</div>
+            </div>
+            <!-- Stat 2 -->
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+              <div class="text-gray-500 text-sm mb-1">AI 소프트웨어 마진율</div>
+              <div class="text-2xl font-bold text-gray-900">65~80%</div>
+              <div class="text-gray-400 text-xs">SaaS 평균 수준 유지</div>
+            </div>
+            <!-- Stat 3 -->
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+              <div class="text-gray-500 text-sm mb-1">
+                추론(Inference) 비용 감소
+              </div>
+              <div class="text-2xl font-bold text-safe">-40%</div>
+              <div class="text-gray-400 text-xs">매년 효율성 증대</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Revenue Model Comparison -->
+            <div>
+              <h3 class="text-lg font-bold text-gray-800 mb-4 text-center">
+                수익 모델의 건전성 비교
+              </h3>
+              <div class="chart-container">
+                <canvas id="microDoughnutChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Company Comparison Table -->
+            <div class="overflow-x-auto">
+              <h3 class="text-lg font-bold text-gray-800 mb-4">
+                대표 기업 펀더멘털 비교
+              </h3>
+              <table class="min-w-full text-sm text-left text-gray-500">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                  <tr>
+                    <th scope="col" class="px-4 py-3">구분</th>
+                    <th scope="col" class="px-4 py-3">Cisco (2000)</th>
+                    <th scope="col" class="px-4 py-3">NVIDIA (2026)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b">
+                    <th scope="row" class="px-4 py-3 font-medium text-gray-900">
+                      PER (주가수익비율)
+                    </th>
+                    <td class="px-4 py-3 text-red-500 font-bold">~200x</td>
+                    <td class="px-4 py-3 text-green-600 font-bold">~35x</td>
+                  </tr>
+                  <tr class="bg-white border-b">
+                    <th scope="row" class="px-4 py-3 font-medium text-gray-900">
+                      주요 고객
+                    </th>
+                    <td class="px-4 py-3">적자 닷컴 기업들</td>
+                    <td class="px-4 py-3">현금 부자 빅테크</td>
+                  </tr>
+                  <tr class="bg-white border-b">
+                    <th scope="row" class="px-4 py-3 font-medium text-gray-900">
+                      시장 점유율
+                    </th>
+                    <td class="px-4 py-3">경쟁 심화</td>
+                    <td class="px-4 py-3">CUDA 생태계 독점</td>
+                  </tr>
+                  <tr class="bg-white">
+                    <th scope="row" class="px-4 py-3 font-medium text-gray-900">
+                      리스크
+                    </th>
+                    <td class="px-4 py-3">재고 누적</td>
+                    <td class="px-4 py-3">자체 칩(ASIC) 경쟁</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="mt-4 text-xs text-gray-500 bg-gray-50 p-2 rounded">
+                * 2000년 시스코는 고객사들이 파산하며 연쇄적인 충격을 받았으나,
+                2026년 엔비디아의 고객(MS, 구글 등)은 파산 위험이 거의 없습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Simulator -->
+      <section
+        class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-8 text-white shadow-lg"
+      >
+        <h2 class="text-2xl font-bold mb-2">🔭 미래 시나리오 시뮬레이터</h2>
+        <p class="text-gray-300 text-sm mb-6">
+          주요 변수를 조절하여 2026년 이후 AI 시장의 향방을 예측해 보세요.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Inputs -->
+          <div class="space-y-6">
+            <div>
+              <label class="block text-xs font-medium text-gray-400 mb-1"
+                >기준 금리 (%)</label
+              >
+              <input
+                type="range"
+                min="2"
+                max="8"
+                step="0.5"
+                value="3.5"
+                class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-accent"
+                id="input-rate"
+                oninput="updateSimulation()"
+              />
+              <div class="flex justify-between text-xs text-gray-500">
+                <span>2% (부양)</span>
+                <span id="val-rate" class="text-white font-bold">3.5%</span>
+                <span>8% (긴축)</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-400 mb-1"
+                >AI 기업 수익화 속도</label
+              >
+              <input
+                type="range"
+                min="1"
+                max="10"
+                value="7"
+                class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-accent"
+                id="input-revenue"
+                oninput="updateSimulation()"
+              />
+              <div class="flex justify-between text-xs text-gray-500">
+                <span>느림 (R&D만)</span>
+                <span id="val-revenue" class="text-white font-bold">빠름</span>
+                <span>폭발적</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result Visualization -->
+          <div
+            class="md:col-span-2 flex items-center justify-center bg-gray-800/50 rounded-lg p-4 border border-gray-700"
+          >
+            <div class="text-center w-full">
+              <h3 class="text-lg font-medium text-gray-300 mb-4">예측 결과</h3>
+              <div
+                class="flex justify-center items-end space-x-8 h-32"
+                id="sim-bars"
+              >
+                <!-- Bars will be dynamic -->
+                <div class="flex flex-col items-center group">
+                  <div
+                    id="bar-crash"
+                    class="w-16 bg-red-500/80 rounded-t transition-all duration-500 relative group-hover:bg-red-500"
+                    style="height: 10%"
+                  >
+                    <span
+                      class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-red-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >붕괴</span
+                    >
+                  </div>
+                  <span class="text-xs mt-2 text-gray-400">버블 붕괴</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                  <div
+                    id="bar-correction"
+                    class="w-16 bg-yellow-500/80 rounded-t transition-all duration-500 relative group-hover:bg-yellow-500"
+                    style="height: 30%"
+                  >
+                    <span
+                      class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-yellow-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >조정</span
+                    >
+                  </div>
+                  <span class="text-xs mt-2 text-gray-400">건전한 조정</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                  <div
+                    id="bar-boom"
+                    class="w-16 bg-green-500/80 rounded-t transition-all duration-500 relative group-hover:bg-green-500"
+                    style="height: 60%"
+                  >
+                    <span
+                      class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs font-bold text-green-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >성장</span
+                    >
+                  </div>
+                  <span class="text-xs mt-2 text-gray-400">지속 성장</span>
+                </div>
+              </div>
+              <p id="sim-text" class="mt-4 text-sm font-light text-gray-300">
+                "현재 금리와 수익화 속도라면,
+                <span class="font-bold text-green-400">지속 성장</span> 가능성이
+                가장 높습니다."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12 py-8">
+      <div class="max-w-7xl mx-auto px-4 text-center">
+        <p class="text-sm text-gray-500">
+          © 2026 AI Insight Research. 데이터 출처: 가상의 2026년 시장 보고서,
+          나스닥 역사적 데이터.
+        </p>
+        <p class="text-xs text-gray-400 mt-2">
+          이 분석은 시뮬레이션이며 실제 투자 권유가 아닙니다.
+        </p>
+      </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+      // State Management
+      let currentTab = "summary";
+
+      // --- Navigation Logic ---
+      function navigate(tabId) {
+        currentTab = tabId;
+
+        // UI Update
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.remove("nav-active", "text-gray-900");
+          btn.classList.add("text-gray-500");
+        });
+        document
+          .getElementById(`btn-${tabId}`)
+          .classList.add("nav-active", "text-gray-900");
+        document
+          .getElementById(`btn-${tabId}`)
+          .classList.remove("text-gray-500");
+
+        // Content Visibility
+        ["summary", "macro", "tech", "micro"].forEach((section) => {
+          const el = document.getElementById(section);
+          if (section === tabId) {
+            el.classList.remove("hidden");
+          } else {
+            el.classList.add("hidden");
+          }
+        });
+      }
+
+      // --- Detail Toggle Logic ---
+      function toggleDetail(id) {
+        const el = document.getElementById(id);
+        if (el.classList.contains("hidden")) {
+          el.classList.remove("hidden");
+        } else {
+          el.classList.add("hidden");
+        }
+      }
+
+      // --- Simulator Logic ---
+      function updateSimulation() {
+        const rate = parseFloat(document.getElementById("input-rate").value);
+        const revenue = parseInt(
+          document.getElementById("input-revenue").value,
+        );
+
+        // Display values
+        document.getElementById("val-rate").innerText = rate + "%";
+
+        // Simple Logic Model
+        // High rate + Low revenue = Crash Risk High
+        // Low rate + High revenue = Boom
+        // Moderate rate + Moderate revenue = Correction
+
+        let crashScore = rate * 10 + (10 - revenue) * 8;
+        let boomScore = (8 - rate) * 5 + revenue * 10;
+        let correctionScore = 100 - crashScore * 0.5 - boomScore * 0.5 + 30; // Baseline
+
+        // Normalize
+        const total = crashScore + boomScore + correctionScore;
+        const crashPct = (crashScore / total) * 100;
+        const boomPct = (boomScore / total) * 100;
+        const correctionPct = (correctionScore / total) * 100;
+
+        // Update UI Bars
+        document.getElementById("bar-crash").style.height =
+          `${Math.max(5, crashPct)}%`;
+        document.getElementById("bar-correction").style.height =
+          `${Math.max(5, correctionPct)}%`;
+        document.getElementById("bar-boom").style.height =
+          `${Math.max(5, boomPct)}%`;
+
+        // Update Text
+        const textEl = document.getElementById("sim-text");
+        if (crashPct > 45) {
+          textEl.innerHTML = `고금리와 더딘 수익화는 <span class="font-bold text-red-400">버블 붕괴</span>를 초래할 수 있습니다. 닷컴 버블과 유사한 패턴입니다.`;
+        } else if (boomPct > 45) {
+          textEl.innerHTML = `안정적 금리와 빠른 AI 도입은 <span class="font-bold text-green-400">지속 성장(Super Cycle)</span>을 시사합니다.`;
+        } else {
+          textEl.innerHTML = `시장 과열이 해소되는 <span class="font-bold text-yellow-400">건전한 조정</span> 기간이 예상됩니다.`;
+        }
+      }
+
+      // --- Chart Generation ---
+      document.addEventListener("DOMContentLoaded", () => {
+        // 1. Radar Chart: Bubble Risk Comparison
+        const ctxRadar = document.getElementById("radarChart").getContext("2d");
+        new Chart(ctxRadar, {
+          type: "radar",
+          data: {
+            labels: [
+              "Valuation (PER)",
+              "시장 기대감 (Hype)",
+              "수익성 (Profitability)",
+              "금리 부담 (Rates)",
+              "기술 성숙도",
+            ],
+            datasets: [
+              {
+                label: "2000년 닷컴 버블",
+                data: [95, 100, 10, 80, 20], // High Val, High Hype, Low Profit
+                fill: true,
+                backgroundColor: "rgba(234, 88, 12, 0.2)", // Orange
+                borderColor: "rgb(234, 88, 12)",
+                pointBackgroundColor: "rgb(234, 88, 12)",
+                pointBorderColor: "#fff",
+                pointHoverBackgroundColor: "#fff",
+                pointHoverBorderColor: "rgb(234, 88, 12)",
+              },
+              {
+                label: "2026년 AI 붐",
+                data: [40, 85, 75, 40, 70], // Moderate Val, High Hype, High Profit
+                fill: true,
+                backgroundColor: "rgba(21, 128, 61, 0.2)", // Green
+                borderColor: "rgb(21, 128, 61)",
+                pointBackgroundColor: "rgb(21, 128, 61)",
+                pointBorderColor: "#fff",
+                pointHoverBackgroundColor: "#fff",
+                pointHoverBorderColor: "rgb(21, 128, 61)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            elements: { line: { borderWidth: 3 } },
+            scales: {
+              r: {
+                angleLines: { display: false },
+                suggestedMin: 0,
+                suggestedMax: 100,
+              },
+            },
+          },
+        });
+
+        // 2. Macro Bar Chart: Who is investing?
+        const ctxMacro = document
+          .getElementById("macroBarChart")
+          .getContext("2d");
+        new Chart(ctxMacro, {
+          type: "bar",
+          data: {
+            labels: ["2000년 (통신사)", "2026년 (빅테크)"],
+            datasets: [
+              {
+                label: "부채(Debt) 의존도 %",
+                data: [85, 20],
+                backgroundColor: "rgba(234, 88, 12, 0.7)",
+              },
+              {
+                label: "자체 현금(Cash) 조달 %",
+                data: [15, 80],
+                backgroundColor: "rgba(51, 65, 85, 0.7)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true, max: 100 },
+            },
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  footer: (items) => {
+                    if (items[0].label.includes("2000"))
+                      return "통신사들은 막대한 빚으로 광케이블을 깔았음.";
+                    return "빅테크는 보유 현금으로 AI 서버를 구매함 (안정적).";
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        // 3. Infra Line Chart: CapEx vs Utility
+        const ctxInfra = document
+          .getElementById("infraLineChart")
+          .getContext("2d");
+        new Chart(ctxInfra, {
+          type: "line",
+          data: {
+            labels: ["Y-4", "Y-3", "Y-2", "Y-1", "Peak Year (2000/2026)"],
+            datasets: [
+              {
+                label: "2000년 광케이블 설비투자 (CapEx)",
+                data: [20, 40, 70, 95, 100],
+                borderColor: "rgb(234, 88, 12)",
+                borderDash: [5, 5],
+                tension: 0.4,
+              },
+              {
+                label: "2000년 실제 트래픽 수요",
+                data: [5, 8, 12, 18, 25], // Huge Gap
+                borderColor: "rgba(234, 88, 12, 0.4)",
+                backgroundColor: "rgba(234, 88, 12, 0.1)",
+                fill: true,
+                tension: 0.4,
+              },
+              {
+                label: "2026년 AI 컴퓨팅 투자 (CapEx)",
+                data: [25, 45, 75, 90, 100],
+                borderColor: "rgb(21, 128, 61)",
+                tension: 0.4,
+              },
+              {
+                label: "2026년 실제 AI 수요 (Inference)",
+                data: [20, 40, 70, 95, 110], // Demand exceeds supply
+                borderColor: "rgba(21, 128, 61, 0.6)",
+                borderWidth: 2,
+                tension: 0.4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              title: { display: true, text: "인프라 투자 vs 실제 수요 격차" },
+              tooltip: { mode: "index", intersect: false },
+            },
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+
+        // 4. Micro Doughnut: Revenue Source
+        const ctxMicro = document
+          .getElementById("microDoughnutChart")
+          .getContext("2d");
+        new Chart(ctxMicro, {
+          type: "doughnut",
+          data: {
+            labels: [
+              "광고/마케팅 (변동성 큼)",
+              "구독/라이선스 (안정적)",
+              "하드웨어 판매",
+              "기타",
+            ],
+            datasets: [
+              {
+                label: "2000년 닷컴 매출 구조",
+                data: [80, 5, 10, 5],
+                backgroundColor: ["#ea580c", "#fdba74", "#fed7aa", "#fff7ed"],
+                hidden: false,
+              },
+              {
+                label: "2026년 AI 매출 구조",
+                data: [20, 60, 15, 5],
+                backgroundColor: ["#94a3b8", "#334155", "#475569", "#cbd5e1"],
+                weight: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "right" },
+              title: {
+                display: true,
+                text: "바깥쪽: 2026년 / 안쪽: 2000년 (가상 데이터)",
+              },
+            },
+          },
+        });
+
+        // Initialize Simulator
+        updateSimulation();
+      });
+    </script>
+  </body>
+</html>
